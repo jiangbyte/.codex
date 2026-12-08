@@ -1,8 +1,9 @@
 # 项目级 Codex 配置。
 # 本文件随 .codex 子模块一起安装，不依赖仓库根目录的额外入口文件。
 developer_instructions = """
-开始任何任务前，必须先完整读取 `.codex/rules/instructions.md`，并遵守其中的全部规则。
-涉及并发、竞态、鉴权、越权、攻击面、安全审查或 Web 安全时，同时遵守对应安全规则。
+开始任何任务前，先读取 `.codex/rules/instructions.md`。
+始终完整读取 `.codex/rules/core/`、`.codex/rules/backend/`、`.codex/rules/frontend/` 下的全部规则。
+涉及并发、竞态、鉴权、越权、攻击面、安全审查或 Web 安全时，读取 `.codex/rules/security/` 下的对应规则。
 所有规则均以项目根目录为基准解释；不要写死当前机器路径或特定业务项目。
 """
 

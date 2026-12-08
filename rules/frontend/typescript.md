@@ -1,0 +1,73 @@
+
+# Frontend TypeScript
+
+类型策略是**够用即可**，不要为类型而类型。
+
+## 允许 any
+
+允许使用 `any`。不要为了消灭 `any` 上类型体操，不要引入用不到的泛型。
+
+```ts
+// ✅ 允许
+catch (err: any) {
+  console.error(err?.message || '请求失败')
+}
+```
+
+## 少定义类型
+
+能靠推断就推断。组件或函数内部的一次性局部对象**不要**单独建 `interface` / `type`，更不要为此新建类型文件。
+
+**必须定义**的只有关键契约：跨文件共享的数据结构、API 请求/响应。已有类型直接复用，禁止复制一份同构类型。
+
+```ts
+// ❌ 为每个局部 props / 一次性对象建类型
+interface SendBtnProps { disabled: boolean }
+
+// ✅ 跨文件共享的关键结构才定义
+type User = { id: string; name: string }
+```
+
+不要新增未使用的类型；简单参数写在函数签名上即可，不必抽到独立文件。
+
+## 禁止函数入参内联对象类型
+
+函数 / 方法参数**禁止**写成「一个参数 + 内联对象类型」：
+
+```ts
+// ❌ 禁止
+function loadUser(params: {
+  user_id: string
+  with_orders: boolean
+}) { ... }
+
+const fetchList = (query: {
+  page: string
+  page_size: string
+}) => { ... }
+```
+
+**优先**用 `params: any`（或等价宽松类型），不要在参数位展开对象形状：
+
+```ts
+// ✅ 优先
+function loadUser(params: any) { ... }
+
+const fetchList = (query: any) => { ... }
+```
+
+仅在跨文件契约明确需要时，再用命名类型引用；少数字段也可拆成多个简单参数。仍禁止参数位内联 `{ ... }` 类型。
+
+Vue `<script setup>`、composables、普通 util 同样适用；`defineProps<{ ... }>()` 等框架约定入口不在此禁令内。
+
+## API JSON 约定
+
+- 对接后端的请求/响应字段必须使用 **下划线**命名，**禁用驼峰**；与后端契约保持一致，禁止在前端改成驼峰再回传。
+- 入参与出站响应中的数字按**数字字符串**传递与接收（如 `user_id: "10001"`）；展示或计算前再按需转为 number，提交时再转回数字字符串。
+- 仅前端站内临时状态可用 number；跨过 API 边界时统一走数字字符串。
+
+## 请求与交互
+
+- 异步请求须处理 **loading**、失败提示；可取消的长请求使用 Abort / 等价取消机制。
+- 禁止在前端硬编码密钥、token、私钥。
+- 避免在 effect / 生命周期里无依赖或错误依赖导致重复打接口；列表与表单请求要有明确触发条件。
