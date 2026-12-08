@@ -2,14 +2,25 @@
 
 项目级 Codex 规则配置仓库。仓库根目录对应业务项目的 `.codex/`，推荐以 Git 子模块安装。
 
-## 安装
+## 新项目安装
 
 ```bash
 git submodule add git@github.com:jiangbyte/.codex.git .codex
-git submodule update --init --recursive
+```
+
+HTTPS：
+
+```bash
+git submodule add https://github.com/jiangbyte/.codex.git .codex
 ```
 
 安装后无需在业务项目根目录另建 `AGENTS.md`。Codex 加载 `.codex/config.toml` 后，会按其中的 `developer_instructions` 读取规则。
+
+## 已有项目拉取
+
+```bash
+git submodule update --init --recursive .codex
+```
 
 ## 规则结构
 
@@ -28,9 +39,9 @@ git submodule update --init --recursive
 
 ```bash
 git submodule update --remote --merge .codex
-git add .codex
-git commit -m "Bump .codex submodule"
 ```
+
+父仓库是否提交 `.gitmodules` 和子模块指针，按各项目自己的 Git 工作流处理。
 
 ## 维护
 
